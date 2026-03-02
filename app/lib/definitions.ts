@@ -9,6 +9,13 @@ export type User = {
   password: string;
 };
 
+export type Favorite = {
+  id: string;
+  user_id: string;
+  name: string;
+  href: string;
+};
+
 export type Customer = {
   id: string;
   name: string;

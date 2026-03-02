@@ -6,6 +6,7 @@ import {
   InvoicesTable,
   LatestInvoiceRaw,
   Revenue,
+  Favorite,
 } from './definitions';
 import { formatCurrency } from './utils';
 
@@ -183,6 +184,47 @@ export async function fetchCustomers() {
   } catch (err) {
     console.error('Database Error:', err);
     throw new Error('Failed to fetch all customers.');
+  }
+}
+
+// Favorites support
+export async function fetchFavorites(userId: string): Promise<Favorite[]> {
+  try {
+    const data = await sql<Favorite>`
+      SELECT id, user_id, name, href
+      FROM favorites
+      WHERE user_id = ${userId};
+    `;
+
+    return data.rows;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch favorites.');
+  }
+}
+
+export async function addFavorite(userId: string, name: string, href: string) {
+  try {
+    await sql`
+      INSERT INTO favorites (user_id, name, href)
+      VALUES (${userId}, ${name}, ${href})
+      ON CONFLICT (user_id, href) DO NOTHING;
+    `;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to add favorite.');
+  }
+}
+
+export async function removeFavorite(userId: string, href: string) {
+  try {
+    await sql`
+      DELETE FROM favorites
+      WHERE user_id = ${userId} AND href = ${href};
+    `;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to remove favorite.');
   }
 }
 

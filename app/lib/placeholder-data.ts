@@ -144,4 +144,19 @@ const revenue = [
   { month: 'Dec', revenue: 4800 },
 ];
 
-export { users, customers, invoices, revenue };
+// example favorites for the first user
+const favorites: {
+  id: string;
+  user_id: string;
+  name: string;
+  href: string;
+}[] = [
+  {
+    id: 'f1b2c3d4-5678-9101-1121-314151617181',
+    user_id: users[0].id,
+    name: 'Home',
+    href: '/dashboard',
+  },
+];
+
+export { users, customers, invoices, revenue, favorites };

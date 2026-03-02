@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import { db } from '@vercel/postgres';
-import { invoices, customers, revenue, users } from '../lib/placeholder-data';
+import { invoices, customers, revenue, users, favorites } from '../lib/placeholder-data';
 
 const client = await db.connect();
 
@@ -101,6 +101,32 @@ async function seedRevenue() {
   return insertedRevenue;
 }
 
+async function seedFavorites() {
+  await client.sql`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`;
+
+  await client.sql`
+    CREATE TABLE IF NOT EXISTS favorites (
+      id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+      user_id UUID NOT NULL REFERENCES users(id),
+      name TEXT NOT NULL,
+      href TEXT NOT NULL,
+      UNIQUE(user_id, href)
+    );
+  `;
+
+  const insertedFavorites = await Promise.all(
+    favorites.map(
+      (fav) => client.sql`
+        INSERT INTO favorites (id, user_id, name, href)
+        VALUES (${fav.id}, ${fav.user_id}, ${fav.name}, ${fav.href})
+        ON CONFLICT (user_id, href) DO NOTHING;
+      `,
+    ),
+  );
+
+  return insertedFavorites;
+}
+
 export async function GET() {
   // return Response.json({
   //   message:
@@ -112,6 +138,7 @@ export async function GET() {
     await seedCustomers();
     await seedInvoices();
     await seedRevenue();
+    await seedFavorites();
     await client.sql`COMMIT`;
 
     return Response.json({ message: 'Database seeded successfully' });

@@ -5,6 +5,13 @@ export const authConfig = {
     signIn: '/login',
   },
   callbacks: {
+    async session({ session, user }) {
+      // include user id on session for later APIs
+      if (session.user && user) {
+        session.user.id = user.id;
+      }
+      return session;
+    },
     // authorized({ auth, request: { nextUrl } }) {
     //   const isLoggedIn = !!auth?.user;
     //   const isOnDashboard = nextUrl.pathname.startsWith('/dashboard');
